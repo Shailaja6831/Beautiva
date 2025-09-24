@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beautiva - Cosmetics Store</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #fff8fa;
+      color: #333;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(90deg, #ff7eb3, #ff758c);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 { margin: 0; font-size: 1.7rem; }
+    nav button {
+      background: white;
+      border: none;
+      border-radius: 20px;
+      padding: 0.5rem 1rem;
+      margin-left: 0.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    nav button:hover { background: #ffe0eb; transform: scale(1.05); }
+
+    /* Search + Filter */
+    .search-filter {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 1rem;
+    }
+    .search-filter input, .search-filter select {
+      padding: 0.6rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      width: 200px;
+    }
+
+    /* Product Section */
+    .container { padding: 2rem; }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      padding: 1rem;
+      text-align: center;
+      transition: transform 0.3s;
+    }
+    .card:hover { transform: translateY(-5px); }
+    .card img { width: 100%; border-radius: 12px; height: 160px; object-fit: cover; }
+    .card h3 { margin: 0.5rem 0; }
+    .card p { font-weight: bold; color: #ff3366; }
+    .card button {
+      background: #ff7eb3;
+      border: none;
+      color: white;
+      border-radius: 20px;
+      padding: 0.4rem 0.9rem;
+      margin: 0.3rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s;
+    }
+    .card button:hover { background: #ff5584; }
+
+    /* Reviews */
+    .reviews {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #555;
+      background: #fdf0f5;
+      padding: 8px;
+      border-radius: 8px;
+    }
+    .reviews li { text-align: left; }
+
+    /* Modals */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: white;
+      padding: 2rem;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-content h2, .modal-content h3 {
+      margin-top: 0; text-align: center; color: #ff5584;
+    }
+    .modal-content input {
+      width: 100%;
+      margin: 0.5rem 0;
+      padding: 0.7rem;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+    }
+    .modal-content button {
+      width: 100%;
+      background: linear-gradient(90deg, #ff7eb3, #ff758c);
+      border: none;
+      color: white;
+      padding: 0.8rem;
+      border-radius: 25px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: background 0.3s;
+    }
+    .modal-content button:hover { background: linear-gradient(90deg, #ff5584, #ff3366); }
+    .close-btn {
+      background: #eee;
+      border: none;
+      padding: 0.4rem 0.7rem;
+      border-radius: 50%;
+      cursor: pointer;
+      float: right;
+      font-weight: bold;
+    }
+    .close-btn:hover { background: #ddd; }
+
+    .cart-item, .wishlist-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .remove-btn {
+      background: none;
+      border: none;
+      color: #ff3366;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    /* Footer */
+    footer {
+      background: #ff7eb3;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+      margin-top: 2rem;
+    }
+    footer a {
+      color: white;
+      margin: 0 8px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Beautiva</h1>
+    <nav>
+      <button onclick="openModal('loginModal')">Login</button>
+      <button onclick="openModal('signupModal')">Signup</button>
+      <button onclick="openModal('wishlistModal')">Wishlist ❤️ (<span id="wishlistCount">0</span>)</button>
+      <button onclick="openModal('cartModal')">Cart 🛒 (<span id="cartCount">0</span>)</button>
+    </nav>
+  </header>
+
+  <!-- Search + Filter -->
+  <div class="search-filter">
+    <input type="text" id="searchBox" placeholder="Search products..." oninput="filterProducts()">
+    <select id="categoryFilter" onchange="filterProducts()">
+      <option value="all">All Categories</option>
+      <option value="Serum">Serum</option>
+      <option value="Toner">Toner</option>
+      <option value="Cream">Cream</option>
+      <option value="Perfume">Perfume</option>
+      <option value="Hair">Hair</option>
+      <option value="Primer">Primer</option>
+    </select>
+  </div>
+
+  <div class="container">
+    <h2>Featured Cosmetics</h2>
+    <div class="products" id="productList"></div>
+  </div>
+
+  <!-- Wishlist Modal -->
+  <div class="modal" id="wishlistModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('wishlistModal')">×</button>
+      <h2>Your Wishlist</h2>
+      <div id="wishlistItems"></div>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div class="modal" id="cartModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('cartModal')">×</button>
+      <h2>Your Cart</h2>
+      <div id="cartItems"></div>
+      <p style="text-align:center; font-weight:bold;">Total: ₹<span id="cartTotal">0</span></p>
+      <button onclick="checkout()">Proceed to Checkout</button>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal" id="checkoutModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('checkoutModal')">×</button>
+      <h2>Checkout</h2>
+      <input type="text" placeholder="Full Name" required>
+      <input type="text" placeholder="Address" required>
+      <input type="text" placeholder="City" required>
+      <input type="text" placeholder="Pincode" required>
+      <h3>Payment Details</h3>
+      <input type="text" placeholder="Cardholder Name" required>
+      <input type="text" placeholder="Card Number" maxlength="16" required>
+      <div style="display:flex; gap:10px;">
+        <input type="text" placeholder="MM/YY" maxlength="5" required>
+        <input type="password" placeholder="CVV" maxlength="3" required>
+      </div>
+      <button onclick="placeOrder()">Pay Now</button>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div class="modal" id="loginModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('loginModal')">×</button>
+      <h2>Login</h2>
+      <input type="text" id="username" placeholder="Enter Username">
+      <input type="password" placeholder="Enter Password">
+      <button onclick="login()">Login</button>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div class="modal" id="signupModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('signupModal')">×</button>
+      <h2>Signup</h2>
+      <input type="text" placeholder="Full Name">
+      <input type="email" placeholder="Email">
+      <input type="password" placeholder="Password">
+      <input type="password" placeholder="Confirm Password">
+      <button onclick="signup()">Signup</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Beautiva | All Rights Reserved</p>
+    <p>
+      <a href="#">About</a> | 
+      <a href="#">Contact</a> | 
+      <a href="#">Instagram</a> | 
+      <a href="#">Facebook</a>
+    </p>
+  </footer>
+
+  <script>
+    // Products
+    const products = [
+      {id:1, name:"Luminous Glow Face Serum", price:899, category:"Serum", img:"https://rukminim2.flixcart.com/image/480/640/xif0q/moisturizer-cream/n/h/o/50-vitamin-c-face-serum-vitamin-c-complex-for-luminous-glow-original-imah9t396tphtxuc.jpeg?q=90", reviews:["Amazing serum!","Lightweight & effective."]},
+      {id:2, name:"Rose Mist Toner", price:499, category:"Toner", img:"https://img.forestessentialsindia.com/pub/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/8/8/8867_facial_tonic_mist_pure_rosewater_130ml_2.jpg", reviews:["So refreshing!","Keeps my skin soft."]},
+      {id:3, name:"Silk Touch Face Cream", price:1299, category:"Cream", img:"https://flickacosmetics.com/cdn/shop/files/SHR_0310.jpg?v=1738410608", reviews:["Great for dry skin.","Worth the price!"]},
+      {id:4, name:"Blooming Perfume", price:1799, category:"Perfume", img:"https://adorablebliss.com/cdn/shop/files/oceanic-bloom-perfume-50ml-140829.jpg?v=1755700409&width=1780", reviews:["Lovely fragrance!","Lasts all day."]},
+      {id:5, name:"Nourish Hair Oil", price:699, category:"Hair", img:"https://media6.ppl-media.com//tr:h-750,w-750,c-at_max,dpr-2,q-40/static/img/product/386485/nourish-mantra-cosmic-sutra-hair-oil-with-gotukola-for-hairfall-control-and-stress-relief-100ml_1_display_1745838751_cacc3eb5.jpg", reviews:["Made my hair shiny.","Light and non-sticky."]},
+      {id:6, name:"Glow Primer Stick", price:599, category:"Primer", img:"https://m.media-amazon.com/images/I/8173uWyAvfL._UF350,350_QL80_.jpg", reviews:["Smooth finish.","Perfect under makeup."]},
+      {id:7, name:"Velvet Night Repair Cream", price:1399, category:"Cream", img:"https://5.imimg.com/data5/SELLER/Default/2020/11/RA/AZ/QA/112655751/royal-velvet-day-and-night-cream-with-spf-15-500x500.jpg", reviews:["Skin feels soft.","Great overnight cream."]},
+      {id:8, name:"Rosemary Hair Oil", price:999, category:"Hair", img:"https://m.media-amazon.com/images/I/81N-JysYnYL.jpg", reviews:["GMakes my hair soft and shiny.","Reduces hair fall!"]},
+      {id:9, name:"Flower Acid Face serum", price:799, category:"Serum", img:"https://juicychemistry.com/cdn/shop/files/8_FrontImage.jpg?v=1756188489", reviews:["Lightweight !","Reduces dullness."]},
+      {id:10, name:"Rice Brightening Toner", price:999, category:"Toner", img:"https://www.goodvibesonly.in/cdn/shop/files/GVRiceToner_1_1.jpg?v=1744201475", reviews:["Brightens my skin .","Improves overall skin texture."]},
+      {id:11, name:"Hot Beauty Fit Me Face Primer", price:599, category:"Primer", img:"https://rukminim3.flixcart.com/image/824/972/xif0q/shopsy-primer/a/g/0/80-fit-me-face-primer-hot-beauty-original-imah4ybzauswaqcw.jpeg?q=60&crop=false", reviews:["Smooth and lightweight.","Perfect under makeup."]},
+      {id:12, name:"Citrus Fresh Perfume", price:1499, category:"Perfume", img:"https://dcf2bca4.delivery.rocketcdn.me/wp-content/uploads/2023/10/Fresh-As-Citrus-Perfume-_-Eau-De-Parfum-100ml-by-Fragrance-World.webp", reviews:["Refreshing scent.","Perfect summer perfume."]}
+    ];
+
+    let cart = [];
+    let wishlist = [];
+
+    const productList = document.getElementById('productList');
+    function renderProducts(list){
+      productList.innerHTML = '';
+      list.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+          <img src="${p.img}" alt="${p.name}">
+          <h3>${p.name}</h3>
+          <p>₹${p.price}</p>
+          <button onclick="addToCart(${p.id})">Add to Cart</button>
+          <button onclick="addToWishlist(${p.id})">♡ Wishlist</button>
+          <div class="reviews">
+            <strong>Reviews:</strong>
+            <ul>${p.reviews.map(r => `<li>⭐ ${r}</li>`).join('')}</ul>
+          </div>
+        `;
+        productList.appendChild(div);
+      });
+    }
+    renderProducts(products);
+
+    // Search + Filter
+    function filterProducts(){
+      const search = document.getElementById('searchBox').value.toLowerCase();
+      const category = document.getElementById('categoryFilter').value;
+      const filtered = products.filter(p => 
+        (p.name.toLowerCase().includes(search)) &&
+        (category==="all" || p.category===category)
+      );
+      renderProducts(filtered);
+    }
+
+    // Cart
+    function addToCart(id){
+      const item = products.find(p => p.id===id);
+      cart.push(item);
+      updateCart();
+    }
+    function removeFromCart(index){
+      cart.splice(index,1);
+      updateCart();
+    }
+    function updateCart(){
+      document.getElementById('cartCount').textContent = cart.length;
+      const cartItems = document.getElementById('cartItems');
+      cartItems.innerHTML = '';
+      let total = 0;
+      cart.forEach((item,index) => {
+        total += item.price;
+        const div = document.createElement('div');
+        div.className = 'cart-item';
+        div.innerHTML = `<span>${item.name} - ₹${item.price}</span>
+                         <button class="remove-btn" onclick="removeFromCart(${index})">Remove</button>`;
+        cartItems.appendChild(div);
+      });
+      document.getElementById('cartTotal').textContent = total;
+    }
+
+    // Wishlist
+    function addToWishlist(id){
+      const item = products.find(p => p.id===id);
+      if(!wishlist.includes(item)){
+        wishlist.push(item);
+        updateWishlist();
+      }
+    }
+    function removeFromWishlist(index){
+      wishlist.splice(index,1);
+      updateWishlist();
+    }
+    function moveToCart(index){
+      const item = wishlist[index];
+      cart.push(item);
+      updateCart();
+      removeFromWishlist(index);
+    }
+    function updateWishlist(){
+      document.getElementById('wishlistCount').textContent = wishlist.length;
+      const wishlistItems = document.getElementById('wishlistItems');
+      wishlistItems.innerHTML = '';
+      wishlist.forEach((item,index) => {
+        const div = document.createElement('div');
+        div.className = 'wishlist-item';
+        div.innerHTML = `<span>${item.name} - ₹${item.price}</span>
+                         <button class="remove-btn" onclick="removeFromWishlist(${index})">Remove</button>
+                         <button onclick="moveToCart(${index})">Move to Cart</button>`;
+        wishlistItems.appendChild(div);
+      });
+    }
+
+    // Checkout
+    function checkout(){
+      closeModal('cartModal');
+      openModal('checkoutModal');
+    }
+    function placeOrder(){
+      alert("✅ Payment Successful! Your order has been placed.");
+      cart = [];
+      updateCart();
+      closeModal('checkoutModal');
+    }
+
+    // Auth
+    function login(){
+      const username = document.getElementById('username').value;
+      if(username){
+        alert(`Welcome, ${username}!`);
+        closeModal('loginModal');
+      } else {
+        alert("Please enter username");
+      }
+    }
+    function signup(){
+      alert("🎉 Signup successful! You can now log in.");
+      closeModal('signupModal');
+    }
+
+    // Modal controls
+    function openModal(id){ document.getElementById(id).style.display='flex'; }
+    function closeModal(id){ document.getElementById(id).style.display='none'; }
+  </script>
+</body>
+</html>
